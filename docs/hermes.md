@@ -47,7 +47,8 @@ in place and the desktop app reloads it. Both keep what the user set. In the web
 These load when the widget opens, straight from the device: map tiles from OpenFreeMap (Esri as a fallback), routes from the
 public OSRM demo server, photos from Wikipedia and Wikimedia Commons, video pictures from YouTube. Those services see the
 IP address of the device and what is asked for. Without a connection the rest of the widget keeps working. All other widgets
-make no requests, except an `Image` with a web address.
+make no requests, except an `Image` with a web address and an `HtmlView` that uses one. An `HtmlView` can load pictures from
+anywhere, scripts only from jsDelivr, unpkg, cdnjs and esm.sh, and fonts only from Google Fonts.
 
 Routes are car routes. They may use roads closed to motorcycles.
 

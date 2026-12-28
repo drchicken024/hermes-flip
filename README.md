@@ -129,9 +129,11 @@ covers sums, dates, money and lists. `node skills/flip/flip.mjs help` lists ever
 - **It works in the phone app.** Controls are finger-sized, lists scroll inside the chat, and the window keeps still. Tested
   on an iPhone, an iPad and an Android phone.
 - **It is private.** There is no account, no API key and no tracking. Most widgets make no requests at all. Maps load from
-  OpenFreeMap, Esri and OSRM, photos from Wikipedia, video pictures from YouTube, and an `Image` from its own address.
+  OpenFreeMap, Esri and OSRM, photos from Wikipedia, video pictures from YouTube, and an `Image` from its own address. A free
+  drawing (`HtmlView`) can also load pictures, scripts from jsDelivr, unpkg, cdnjs or esm.sh, and fonts from Google.
 - **It runs on your computer.** The agent runs one Node script, which starts Chrome in the background with an empty profile
-  and closes it again. It downloads no packages. The script and what it uses are readable source.
+  and closes it again. It saves each widget in `widgets/`, in the working folder of the chat. It downloads no packages. The
+  script and what it uses are readable source.
 - **The components are packed ahead.** `skills/flip/runtime/parts` holds minified code that only runs inside a widget. It is
   made by [`dev/build.mjs`](dev/build.mjs) from npm packages with fixed versions, and a test checks that a new build gives the
   same files. Their licences are in [`LICENSES.txt`](skills/flip/runtime/LICENSES.txt).
