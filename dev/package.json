@@ -1,0 +1,27 @@
+{
+  "name": "hermes-flip-dev",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Tools to build and test Flip. Using Flip needs none of this.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@openuidev/intelligent-ui-library": "0.0.7",
+    "@openuidev/lang-core": "1.4.2",
+    "@openuidev/react-lang": "1.4.2",
+    "esbuild": "0.28.2",
+    "lucide-react": "0.562.0",
+    "maplibre-gl": "6.23.1",
+    "playwright-core": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,9 @@
+root = Col([head, panel, Slider($sun, 0, 100, 1, "Dusk to noon", "%")], 4)
+head = Row([Title("Sunset palette", "xl"), Spacer(), Badge("5 colors", "neutral", "palette")], 2)
+$sun = 45
+dusk = ["#302456", "#784685", "#D96580", "#FF915E", "#FFD88D"]
+day = ["#154E91", "#328BD0", "#89CFE6", "#FFE2AF", "#FFF6DA"]
+dawn = ["#413E8C", "#9363AB", "#F38C98", "#FFC680", "#FFF0BD"]
+colors = @Each(@Range(0,5), "j", @Upper($sun < 50 ? @MixColor(dusk[j], dawn[j], $sun / 50) : @MixColor(dawn[j], day[j], ($sun - 50) / 50)))
+bars = @Each(@Range(0,5), "i", G([Rect(0,0,120,284,colors[i]), SvgText(colors[i],59.8,258,18,i == 0 || (i == 1 && $sun < 80) ? "#FFFFFF" : "#221526","middle","semibold")], "translate(" + (i * 119.6) + " 0)"))
+panel = Box([Svg(bars, "0 0 598 284", "Sunset palette")], null, 0, 0, null, 14)

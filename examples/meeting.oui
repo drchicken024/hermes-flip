@@ -1,0 +1,10 @@
+root = Col([head, hero, Slider($hour, 0, 23, 1, "Taipei time", ":00"), Caption("Winter time in London and New York.")], 4)
+$hour = 22
+head = Row([Title("Find a time", "xl"), Spacer(), Badge("Work hours 09:00 to 18:00", "success", "briefcase")], 2)
+cities = [{name:"Taipei", offset:0, y:70}, {name:"London", offset:8, y:148}, {name:"New York", offset:13, y:226}]
+labels = @Each(cities, "c", G([SvgText(c.name, 20, c.y - 5, 18, "#184546", "start", "semibold"), SvgText(@Pad(($hour + 24 - c.offset) % 24, 2) + ":00" + ($hour < c.offset ? " yesterday" : ""), 20, c.y + 18, 16, "#426669", "start", "medium")]))
+bars = @Flatten(@Each(cities, "city", @Each(@Range(0, 24), "h", Rect(164 + h * 17, city.y - 18, 15, 36, (h + 24 - city.offset) % 24 >= 9 && (h + 24 - city.offset) % 24 < 18 ? "#17ac96" : "#d1e5e4", null, null, null, 4))))
+ticks = @Each([0,6,12,18,24], "tick", SvgText(@Pad(tick, 2), 163 + tick * 17, 29, 14, "#547779", "middle", "medium"))
+x = 163 + $hour * 17
+marker = [Line(x, 43, x, 255, "#092f37", 3), Circle(x, 43, 5, "#092f37"), Circle(x, 255, 5, "#092f37")]
+hero = Svg(@Concat(@Concat([Rect(0, 0, 598, 284, "#eff8f7", null, null, null, 14)], labels), @Concat(ticks, @Concat(bars, marker))), "0 0 598 284", "Working hours on a Taipei timeline")

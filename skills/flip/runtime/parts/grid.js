@@ -1,0 +1,14 @@
+var d=Object.defineProperty;var w=Object.getOwnPropertyDescriptor;var N=Object.getOwnPropertyNames;var j=Object.prototype.hasOwnProperty;var G=(i,r)=>{for(var t in r)d(i,t,{get:r[t],enumerable:!0})},M=(i,r,t,n)=>{if(r&&typeof r=="object"||typeof r=="function")for(let o of N(r))!j.call(i,o)&&o!==t&&d(i,o,{get:()=>r[o],enumerable:!(n=w(r,o))||n.enumerable});return i};var _=i=>M(d({},"__esModule",{value:!0}),i);var k={};G(k,{components:()=>v});module.exports=_(k);var h=require("intelligent-ui-library-props"),m=require("intelligent-ui-library-schemas"),D=require("intelligent-ui-library-markdownblocks"),F=require("intelligent-ui-library-math"),f=require("intelligent-ui-library-flow-styles"),H=require("intelligent-ui-library-link-styles"),I=require("intelligent-ui-library-button-styles"),J=require("react-components-button-styles"),L=require("react-components-categoryfallbacks"),P=require("ours-spellings"),Q=require("lucide-react-icon"),l=require("react-components-goober-modern"),S=require("intelligent-ui-library-tokens"),U=require("react-components-styletag"),e=require("lang-core-validation-cdnbbpkk"),a=require("ours-helpers"),g={};(0,a.b)(g,{Grid:()=>X});var A={root:"openui-intelligent-grid"},E={root:l.a`
+    font-variation-settings: normal;
+    display: grid;
+    min-width: 0;
+    grid-template-columns: var(--_openui-intelligent-grid-fixed);
+    /* Keep labelled diagrams readable by dropping columns before scaling down. */
+    &:has(.openui-intelligent-svg text) {
+      grid-template-columns: var(--_openui-intelligent-grid-fill);
+    }
+    & > * {
+      min-width: 0;
+    }
+    ${(0,f.c)("& > .openui-intelligent-flow")}
+  `},O=(0,a.c)((0,e.a)(),1),R=(0,a.c)((0,e.l)(),1),u=(0,O.forwardRef)(({columns:i,gap:r,minChildWidth:t,className:n,style:o,children:x,...b},y)=>{let p=Math.min(12,Math.max(1,Math.round(i??2))),s=(0,h.e)(r)??"12px",c=W=>`repeat(auto-fill, minmax(min(100%, max(${W}, (100% - ${p-1} * ${s}) / ${p})), 1fr))`,C=`repeat(${p}, minmax(0, 1fr))`,$=t?{gridTemplateColumns:c(`${Math.max(0,t)}px`)}:{"--_openui-intelligent-grid-fixed":C,"--_openui-intelligent-grid-fill":c("240px")};return(0,R.jsx)("div",{ref:y,className:(0,l.c)(E.root,A.root,n),style:{gap:s,...$,...o},...b,children:x})});u.displayName="Grid";var T=e.b.object({children:m.a,columns:e.b.number().optional(),minChildWidth:e.b.number().optional(),gap:e.b.number().optional()}),q=(0,a.c)((0,e.l)(),1),z=140,K=i=>Array.isArray(i)&&i.length>0&&i.every(r=>(0,m.m)(r)&&r.typeName==="Card"),X=(0,e.m)({name:"Grid",props:T,description:"Equal columns, 1 to 12 (default 2). With minChildWidth (px), columns drop on narrow screens.",component:({props:i,renderNode:r})=>(0,q.jsx)(u,{columns:i.columns,gap:i.gap,minChildWidth:i.minChildWidth??((i.columns??2)>=3&&K(i.children)?z:void 0),children:r(i.children)})}),v=Object.values(g).flat().filter(i=>i?.name&&i?.component);

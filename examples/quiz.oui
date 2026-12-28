@@ -1,0 +1,4 @@
+root = Col([Row([Title("Which planet has the most moons?", "xl"), Spacer(), Badge("3 of 5")], 2), choices, feedback], 5)
+$answer = ""
+choices = Grid(@Each(["Jupiter","Saturn","Uranus","Neptune"], "p", Pressable([Box([Icon($answer == p ? (p == "Saturn" ? "circle-check" : "circle-x") : "circle", "lg", $answer == p ? "#ffffff" : "faint"), Title(p, "lg", $answer == p ? "#ffffff" : "ink")], "row", 2, 4, null, null, null, null, 120, null, "center")], @Set($answer,p), false, 0, $answer == p ? (p == "Saturn" ? "#098754" : "#c53b27") : "surface", 14)), 2, null, 3)
+feedback = Box([Text($answer == "" ? "Choose a planet." : $answer == "Saturn" ? "Saturn has more than 270 known moons." : "Try again.", "lg", $answer == "" ? "muted" : $answer == "Saturn" ? "success" : "danger", "medium")], "row", 0, null, null, null, null, null, 30, null, "center")

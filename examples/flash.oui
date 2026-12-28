@@ -1,0 +1,6 @@
+root = Col([Row([Title("Spanish: animals", "xl"), Spacer(), Badge("4 of 12")], 2), hero, actions], 4)
+$grade = ""
+hero = Box([Flashcard([front], [back])], "col", 0, 5, "#6444df", 14, null, null, 294, null, "stretch", "center")
+front = Box([Text("Spanish", "lg", "#5932dd", "medium"), Title("la mariposa", "3xl")], "col", 2, null, null, null, null, null, 190, null, "center", "center")
+back = Box([Text("English", "lg", "#ffffff", "medium"), Title("butterfly", "3xl", "#ffffff")], "col", 2, null, null, null, null, null, 190, null, "center", "center")
+actions = Grid([Button("Again", @Set($grade, "review"), $grade == "review" ? "solid" : "outline", null, "lg", "rotate-ccw", false, true), Button("Got it", @Set($grade, "known"), "solid", $grade == "known" ? "success" : "primary", "lg", "check", false, true)], 2, null, 3)

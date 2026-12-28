@@ -1,0 +1,11 @@
+root = Col([head, usage, table, chart, note])
+$gb = 12
+plans = [{name: "Basic", base: 15, free: 3, extra: 3}, {name: "Plus", base: 32, free: 20, extra: 2}, {name: "Unlimited", base: 48, free: 1000, extra: 0}]
+priced = @Each(plans, "p", {name: p.name, base: p.base, free: p.free, cost: p.base + @Max([0, $gb - p.free]) * p.extra})
+best = @First(@Sort(priced, "cost"))
+rows = @Each(@Range(0, 41), "g", {Data: g + "", Basic: 15 + @Max([0, g - 3]) * 3, Plus: 32 + @Max([0, g - 20]) * 2, Unlimited: 48})
+head = Col([Title("Which phone plan fits?", "xl"), Text("It depends on how much data you use.", "sm", "muted")], 1)
+usage = Card([Slider($gb, 0, 40, 1, "Data each month", " GB"), Row([Icon("circle-check", "md", "success"), Text("**" + best.name + "** is cheapest at $" + best.cost + " a month")], 2)], "soft")
+table = Table(["Plan", "Data", "You pay ($)"], @Each(priced, "row", [Row([Text(row.name, "sm", null, "medium"), row.name == best.name ? Badge("Best", "success") : null], 2), row.free > 100 ? "No limit" : row.free + " GB", row.cost]))
+chart = Card([Label("Cost by data used, in GB"), Chart("line", rows, "Data", ["Basic", "Plus", "Unlimited"], null, null, 160)])
+note = Caption("Made-up plans. Extra data costs $3 per GB on Basic and $2 on Plus.")

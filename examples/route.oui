@@ -1,0 +1,9 @@
+root = Col([head, map, stopCard, all, note])
+$at = "Yehliu"
+stops = [{name: "Tamsui", photo: "Tamsui Fisherman's Wharf", lat: 25.182, lng: 121.4186, icon: "🏁", tip: "Start by the harbor, before the crowds."}, {name: "Fuguijiao", photo: "Fuguijiao Lighthouse", lat: 25.2985, lng: 121.5367, icon: "🗼", tip: "Short walk to the lighthouse at the northern tip of Taiwan."}, {name: "Yehliu", photo: "Yehliu", lat: 25.2113, lng: 121.6964, icon: "🪨", tip: "Mushroom rocks and the Queen's Head."}, {name: "Jiufen", photo: "Jiufen", lat: 25.1086, lng: 121.8444, icon: "🏮", tip: "Tea house views. Park below and walk up."}]
+stop = @Find(stops, "name", $at)
+head = Col([Title("A day on the north coast", "xl"), Text("Tap a pin or a stop to see it.", "sm", "muted")], 1)
+map = Map(@Each(stops, "s", MapMarker(s.name, s.lat, s.lng, null, s.icon)), true, $at, 340)
+stopCard = Card([Row([Box([SearchImage(stop.photo, 1.33)]), Col([Title(stop.name, "md"), Text(stop.tip, "sm")], 2)], 4, "start")])
+all = Grid(@Each(stops, "s", Pressable([Text(s.icon + " " + s.name, "sm", null, "medium")], @Set($at, s.name), $at == s.name, 3)), 2, 140, 2)
+note = Caption("Places from OpenStreetMap, photos from Wikipedia. The line is a car route and may use roads closed to motorcycles.")

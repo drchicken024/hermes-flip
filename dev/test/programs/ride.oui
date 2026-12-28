@@ -1,0 +1,14 @@
+root = Col([head, plan, list, ask])
+$date = null
+$bike = "Street bike"
+$km = 150
+$place = ""
+$done = []
+items = [{name: "Tires", tip: "Check pressure cold, to the figure on the bike", icon: "gauge"}, {name: "Brakes", tip: "Firm lever, enough pad left", icon: "disc-3"}, {name: "Chain", tip: "Right slack, lubed if dry", icon: "link"}, {name: "Lights", tip: "Headlight, signals and brake light", icon: "lightbulb"}, {name: "Papers", tip: "License, registration, insurance", icon: "id-card"}]
+count = @Count($done)
+total = @Count(items)
+ready = count == total
+head = Col([Row([Title("Pre-ride check", "xl"), Spacer(), Badge(count + " / " + total, ready ? "success" : "neutral", ready ? "check" : "list-checks")], 2), Text("Tap each item once you have checked it.", "sm", "muted")], 1)
+plan = Grid([Select($bike, ["Street bike", "Trail bike"], "Bike"), DatePicker($date, "Ride date")], 2, 160, 3)
+list = Col(@Each(items, "t", Pressable([Row([Icon(@Includes($done, t.name) ? "circle-check" : t.icon, "md", @Includes($done, t.name) ? "success" : "muted"), Col([Text(t.name, "md", null, "medium", false, @Includes($done, t.name)), Caption(t.tip)], 0)], 3)], @Set($done, @Toggle($done, t.name)), @Includes($done, t.name), 3)), 2)
+ask = Card([Celebration(ready), Title("Want a route?", "sm"), Form("ride", [Slider($km, 50, 500, 10, "How far", " km"), Input($place, "Where to", "text", "e.g. the north coast", {required: true}), Button("Plan my route", @ToAssistant("Plan a motorcycle route for me"), "solid", null, null, "route")])], "soft")

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "flip",
+  "version": "0.5.0",
+  "description": "Interactive answers in the chat: calculators, charts, maps, checklists and forms, on the desktop and on the phone.",
+  "author": {
+    "name": "DrChicken",
+    "url": "https://github.com/drchicken024"
+  },
+  "homepage": "https://github.com/drchicken024/hermes-flip",
+  "repository": "https://github.com/drchicken024/hermes-flip",
+  "license": "MIT",
+  "keywords": [
+    "widgets",
+    "generative-ui",
+    "openui",
+    "charts",
+    "maps",
+    "preview"
+  ]
+}

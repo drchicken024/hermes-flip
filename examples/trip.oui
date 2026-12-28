@@ -1,0 +1,13 @@
+root = Col([head, body], 4)
+$at = "San Francisco"
+head = Row([Title("San Francisco to Yosemite", "xl"), Spacer(), Badge("187 miles", "info", "route"), Badge("About 4.5 hours", "neutral", "clock")], 2)
+body = Row([place, card], 4, "stretch")
+place = Box([Map([sf, kf, tv], true, $at, 358)], "col", null, null, null, null, null, null, null, 9)
+sf = MapMarker("San Francisco", 37.7749, -122.4194, null, "🌉")
+kf = MapMarker("Knights Ferry", 37.8194, -120.6639, null, "🧺")
+tv = MapMarker("Tunnel View", 37.7156, -119.677, null, "⛰️")
+card = Box([photo, words], "col", 3, null, null, null, null, null, null, 5)
+stops = [{name: "San Francisco", tip: "Leave before seven to beat the traffic.", photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Golden_Gate_Bridge_in_2012_as_seen_from_Battery_Spencer.jpg?width=640"}, {name: "Knights Ferry", tip: "Picnic by the river, next to an old covered bridge.", photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Knights_Ferry_covered_bridge_Stanislaus_River.jpg?width=640"}, {name: "Tunnel View", tip: "El Capitan and Half Dome in one look.", photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Yosemite_Park_(Unsplash).jpg?width=640"}]
+stop = @Find(stops, "name", $at)
+photo = Image(stop.photo, stop.name, 0.86, "lg")
+words = Col([Title(stop.name, "lg"), Text(stop.tip, "sm", "muted")], 1)

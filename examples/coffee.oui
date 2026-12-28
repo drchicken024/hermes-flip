@@ -1,0 +1,12 @@
+root = Col([head, picks, amounts, steps, clock])
+$cups = 2
+$taste = "Balanced"
+$left = 180
+ratio = $taste == "Light" ? 17 : $taste == "Strong" ? 15 : 16
+water = $cups * 250
+coffee = @Round(water / ratio)
+head = Col([Title("Pour-over coffee", "xl"), Text("The recipe follows the number of cups.", "sm", "muted")], 1)
+picks = Card([Slider($cups, 1, 4, 1, "Cups"), SegmentedControl($taste, ["Light", "Balanced", "Strong"], true, null, "Taste")])
+amounts = Grid([Card([Caption("Coffee, medium grind"), Title(coffee + " g", "2xl")], "soft", 1), Card([Caption("Water, 94 °C"), Title(water + " g", "2xl")], "soft", 1)], 2, 120, 3)
+steps = List([ListItem("Bloom", "Pour " + coffee * 3 + " g and let it bubble", "0:00"), ListItem("First pour", "Slowly, up to " + @Round(water * 0.6) + " g", "0:45"), ListItem("Second pour", "Up to " + water + " g, then a gentle swirl", "1:30"), ListItem("Drink", "The bed is flat and dry", "3:00")], "none", true)
+clock = Timer($left, $left == 0 ? "Ready to drink" : "Brew timer")

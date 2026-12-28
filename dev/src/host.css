@@ -1,0 +1,112 @@
+#oui-toast {
+  position: fixed;
+  z-index: 2000;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: light-dark(#1f2328, #f2f2f2);
+  color: light-dark(#fff, #1f2328);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+#oui-toast:not([data-show]) {
+  visibility: hidden;
+}
+
+/* Finger-sized targets on touch screens; the library's own sizes are 30 to 36px. */
+@media (pointer: coarse) {
+  #oui-root .openui-intelligent-button,
+  #oui-root .openui-intelligent-segmented-control-option {
+    min-height: 42px;
+  }
+  #oui-root .openui-intelligent-icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #oui-root .openui-check-box-item-container {
+    align-items: center;
+    min-height: 42px;
+  }
+}
+
+/* A menu is at least as wide as its field, which on a phone can be wider than the room it gets. */
+body .openui-select-content {
+  min-width: min(var(--radix-select-trigger-width), var(--radix-select-content-available-width)) !important;
+  max-width: var(--radix-select-content-available-width);
+}
+
+/*
+ * The phone app scrolls the chat on every swipe, unless the finger starts on something that looks draggable. A long list
+ * has to look that way to scroll by itself. The cursor is never seen on a touch screen.
+ */
+.oui-app .openui-select-viewport,
+.oui-app .openui-select-viewport * {
+  cursor: grab !important;
+}
+.oui-app .openui-select-viewport {
+  overscroll-behavior: contain;
+}
+
+/*
+ * In the phone app a CSS transition or animation makes the strip of page around it vanish for a moment when it starts and
+ * again when it ends. Screen recordings from a real phone showed it for colours, opacity and movement alike, so changes
+ * are instant there. Motion that a script draws, such as a chart's pointer, does not do this. Confetti is all motion, so
+ * it stays.
+ */
+.oui-app :not(.openui-intelligent-celebration, .openui-intelligent-celebration *),
+.oui-app ::before,
+.oui-app ::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* On a touch screen the box with a chart's numbers sits above the finger, one line per series. */
+@media (pointer: coarse) {
+  body .openui-chart-tooltip-content-value-wrapper[data-layout] {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  body .openui-chart-tooltip-content-indicator[data-layout] {
+    margin-top: 0;
+    align-self: center;
+  }
+  body .openui-chart-tooltip-content-item-separator {
+    display: none;
+  }
+}
+
+.oui-video {
+  position: relative;
+  display: block;
+  width: min(100%, 480px); /* The picture is 480 pixels wide. */
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+  color: #fff;
+}
+.oui-video img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.oui-video svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.oui-video span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 28px 14px 10px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+  font-size: 14px;
+}

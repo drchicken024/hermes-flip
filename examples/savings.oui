@@ -1,0 +1,12 @@
+root = Col([top, chart, controls, note], 4)
+$monthly = 400
+$years = 20
+$rate = 6
+r = $rate / 1200
+paid = $monthly * $years * 12
+total = $monthly * (@Pow(1 + r, $years * 12) - 1) / r
+rows = @Each(@Range(0, 11), "i", {Year: @Round($years * i / 10, 1) + "", "You save": @Round(paid * i / 10), Growth: @Round($monthly * (@Pow(1 + r, $years * 12 * i / 10) - 1) / r - paid * i / 10)})
+top = Row([Col([Text("After " + @Plural($years, "year") + " you have", "sm", "muted"), Title("$" + @Format(@Round(total)), "3xl")], 0), Spacer(), Badge("$" + @Format(paid) + " saved", "info", "piggy-bank"), Badge("$" + @Format(@Round(total - paid)) + " growth", "success", "trending-up")], 2, "end", null, true)
+chart = Chart("area", rows, "Year", ["You save", "Growth"], null, true, 236)
+controls = Grid([Slider($monthly, 50, 2000, 50, "Every month", "$"), Slider($years, 1, 40, 1, "For", " years"), Slider($rate, 1, 10, 0.5, "Yearly return", "%")], 3, 150, 6)
+note = Caption("Assumes the same return every year, added monthly. Real returns go up and down.")

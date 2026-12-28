@@ -1,0 +1,10 @@
+root = Col([head, trip, list, foot])
+$days = 4
+$done = ["Passport", "Sunscreen"]
+items = [{name: "T-shirts", n: $days, icon: "shirt"}, {name: "Underwear", n: $days + 1, icon: "layers"}, {name: "Swimwear", n: @Ceil($days / 3), icon: "waves"}, {name: "Sunscreen", n: 1, icon: "sun"}, {name: "Passport", n: 1, icon: "id-card"}, {name: "Charger", n: 1, icon: "plug"}]
+count = @Count($done)
+ready = count == @Count(items)
+head = Col([Row([Title("Packing for the beach", "xl"), Spacer(), Badge(count + " of " + @Count(items), ready ? "success" : "neutral", ready ? "check" : "luggage")], 2), Text("Longer trip, longer list.", "sm", "muted")], 1)
+trip = Card([Slider($days, 1, 14, 1, "Days away")], "soft")
+list = Col(@Each(items, "t", Pressable([Row([Icon(@Includes($done, t.name) ? "circle-check" : t.icon, "md", @Includes($done, t.name) ? "success" : "muted"), Text(t.name, "md", null, "medium", false, @Includes($done, t.name)), Spacer(), Text("× " + t.n, "sm", "muted")], 3)], @Set($done, @Toggle($done, t.name)), @Includes($done, t.name), 3)), 2)
+foot = Row([Celebration(ready), Text(ready ? "All packed. Have a good trip!" : @Plural(@Count(items) - count, "thing") + " to go", "sm", "muted"), Spacer(), Button("Start over", @Set($done, []), "ghost", null, "sm", "rotate-ccw", count == 0)], 2)

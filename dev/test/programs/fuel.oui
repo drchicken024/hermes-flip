@@ -1,0 +1,17 @@
+root = Col([head, pick, result, controls, compare])
+$bike = "Street bike"
+$km = 300
+$price = 32
+bikes = [{name: "Street bike", kml: 31, tank: 17.1}, {name: "Trail bike", kml: 34.7, tank: 12.8}]
+bike = @Find(bikes, "name", $bike)
+liters = $km / bike.kml
+cost = liters * $price
+range = bike.kml * bike.tank
+stops = @Max([0, @Ceil($km / range) - 1])
+rows = @Each(@Range(0, 6), "i", {Distance: @Round($km * i / 5) + " km", "Street bike": @Round($km * i / 5 / bikes[0].kml * $price), "Trail bike": @Round($km * i / 5 / bikes[1].kml * $price)})
+gap = @Abs(@Last(rows)["Street bike"] - @Last(rows)["Trail bike"])
+head = Col([Title("Fuel cost calculator", "xl"), Text("Drag the distance or the price and everything updates.", "sm", "muted")], 1)
+pick = SegmentedControl($bike, ["Street bike", "Trail bike"], true, null, "Bike")
+result = Card([Row([Col([Caption("This ride costs"), Title("NT$" + @Format(@Round(cost)), "3xl")], 1), Spacer(), Icon("fuel", "xl", "info")], 3), Row([Badge("About " + @Round(liters, 1) + " L", "info", "droplet"), Badge(@Round(range) + " km on a full tank", "neutral", "route"), Badge(stops == 0 ? "No fuel stop" : @Plural(stops, "fuel stop"), stops == 0 ? "success" : "warning", "map-pin")], 2, null, null, true)], "soft")
+controls = Card([Slider($km, 20, 1000, 10, "Distance", " km"), Slider($price, 20, 45, 0.5, "Fuel price (NT$ per liter)")])
+compare = Col([Title("The gap grows with distance", "md"), Chart("line", rows, "Distance", ["Street bike", "Trail bike"], null, null, 200), Caption("Over " + $km + " km the two bikes differ by NT$" + gap + ". Example figures: 31.0 and 34.7 km per liter.")], 2)

@@ -1,0 +1,11 @@
+$bill = 84
+$people = 3
+$tip = 15
+Title("Split the bill", "lg")
+Card([
+  Slider($bill, 10, 300, label: "Bill", unit: "$"),
+  Slider($people, 1, 10, label: "People"),
+  Slider($tip, 0, 25, label: "Tip", unit: "%"),
+])
+each = $bill * (1 + $tip / 100) / $people
+Card([Caption("Each of you pays"), Title(@Format(each, "currency"), "3xl")], "soft", gap: 1)

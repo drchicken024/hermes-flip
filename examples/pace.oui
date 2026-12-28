@@ -1,0 +1,8 @@
+root = Col([head, hero, control], 4)
+$pace = 270
+head = Row([Title("Marathon pace", "xl"), Spacer(), Badge("42.195 km", "neutral", "flag")], 2)
+finish = @Duration(@Round($pace * 42195 / 1000), "clock")
+half = @Duration(@Round($pace * 42195 / 2000), "clock")
+ten = @Duration($pace * 10, "clock")
+hero = Svg([Rect(0, 0, 598, 284, "#fff0e9", null, null, null, 14), SvgText("Finish time", 191, 107, 20, "#8a4531", "middle", "medium"), SvgText(finish, 191, 182, 75, "#bd391a", "middle", "semibold"), Line(380, 52, 380, 232, "#eac9bc", 1), SvgText("10 km", 414, 77, 17, "#8a4531", "start", "medium"), SvgText(ten, 414, 116, 34, "#53291f", "start", "semibold"), SvgText("Half marathon", 414, 176, 17, "#8a4531", "start", "medium"), SvgText(half, 414, 215, 34, "#53291f", "start", "semibold")], "0 0 598 284", "Projected finish at " + finish)
+control = Col([Row([Text("Pace per km", "sm", null, "semibold"), Spacer(), Text(@Duration($pace, "clock"), "sm", null, "semibold")]), Slider($pace, 240, 420, 5)], 0)
