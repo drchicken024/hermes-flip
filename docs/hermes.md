@@ -57,12 +57,14 @@ Routes are car routes. They may use roads closed to motorcycles.
 The agent writes the program from memory, and habits from JavaScript and React slip in. Each error costs it another try, so
 `lib/easy.mjs` puts right what can only mean one thing:
 
-- arguments by name, `Math.round(x)`, `x.toFixed(1)`, `list.map(…)`, template strings, comments, `const`
+- arguments by name, `Math.round(x)`, `x.toFixed(1)`, `list.map(…)`, `x ** 2`, template strings, comments, `const`
+- names in any language: `{年: 1, 複利: 5}` needs no quotes, and `×`, `÷` and `≥` count as signs
 - a forgotten bracket, comma, `@`, `$` or `root`, and children without their list
 - values such as `"200px"`, `"large"` or `"green"` where a number, `lg` or `success` belongs
-- things that would fail in silence. `$total = $price * $n` would keep its first value. The `10` of a choice arrives as text,
-  so `$n + 5` would be `105`. A slider from 0 to 0.12 would not move in steps of 1. A loop inside another one with the same
-  name would see the wrong item.
+- things that would fail in silence. `$total = $price * $n` would keep its first value. The `10` of a choice arrives as
+  text, so `$n + 5` would be `105`. A field that is not named in A to Z would vanish, and leave its chart empty. A
+  slider from 0 to 0.12 would not move in steps of 1. A loop inside another one with the same name would see the wrong
+  item.
 
 What can mean more than one thing is reported with its line instead.
 
@@ -74,8 +76,10 @@ A proper program stays as it is. A test compares every example before and after.
 
 - The packages contain usage reporting: an install script, which `.npmrc` turns off, and an optional report at run time, which
   the build removes. It fails if any of it is left.
-- A few details of the charts and the slider are corrected. See `corrections` in the same file. The build stops when an upgrade changes that
-  code.
+- OpenUI reads names in A to Z only and skips other letters. Here a name may come from any language.
+- A chart that finds nothing to draw in its rows says so in the try-out.
+- A few details of the charts and the slider are corrected. See `corrections` in the same file. The build stops when an
+  upgrade changes that code.
 - Two large pieces have a small stand-in: zod, because a widget gets the descriptions of its arguments ready-made, and the
   Markdown engine behind the title of an option card.
 - Widgets do not use Thesys Cloud and need no API key.

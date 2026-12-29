@@ -107,6 +107,7 @@ function inspect() {
   }
   const blank = [...new Set(root.innerText.match(/.*(?:\bNaN\b|\bundefined\b|\bInfinity\b|\[object Object\]|Invalid Date).*/g) ?? [])];
   if (blank.length) wrong(`a value is missing in ${blank.slice(0, 3).map((t) => `"${t.trim().slice(0, 48)}"`).join(", ")}`);
+  for (const what of new Set([...window.__oui.looks].map((one) => one.what))) wrong(what); // What the components noticed themselves.
   const height = Math.ceil(document.body.getBoundingClientRect().height);
   if (height > (window.hermesBridge ? 1600 : 1250)) wrong("too tall, so the chat scrolls it inside its frame", height - 1200);
   return {

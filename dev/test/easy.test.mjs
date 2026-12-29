@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { createParser, enrichErrors } from "@openuidev/lang-core";
+import { createParser as createOurs } from "../../skills/flip/runtime/language.mjs";
 import { Mistake, mistakes, schema, understand } from "../../skills/flip/lib/easy.mjs";
 
 const parser = createParser(schema);
-const tree = (program) => JSON.stringify(parser.parse(program).root, (key, value) => (/^(statementId|componentId)$/.test(key) ? undefined : value));
+const ours = createOurs(schema);
+const tree = (program) => JSON.stringify(ours.parse(program).root, (key, value) => (/^(statementId|componentId)$/.test(key) ? undefined : value));
 const programs = (folder) => readdirSync(new URL(folder, import.meta.url)).filter((f) => f.endsWith(".oui")).map((f) => [f, readFileSync(new URL(folder + f, import.meta.url), "utf8")]);
 const problems = (source) => {
   try {
@@ -63,6 +65,15 @@ const PAIRS = {
   "a slider between small numbers": ['$a = 0.04\n$b = 0\n$c = 2\nroot = Col([Slider($a, 0, 0.12), Slider($b, 0, 1, label: "b"), Slider($c, 1, 5)])', '$a = 0.04\n$b = 0\n$c = 2\nroot = Col([Slider($a, 0, 0.12, 0.01), Slider($b, 0, 1, 0.01, "b"), Slider($c, 1, 5)])'],
   "a formula with a $": ['$n = 2\n$water = $n * 200\n$beans = @Round($water / 16, 1)\nroot = Col([Slider($n, 1, 5), Text($beans + " of " + $water)])', '$n = 2\nwater = $n * 200\nbeans = @Round(water / 16, 1)\nroot = Col([Slider($n, 1, 5), Text(beans + " of " + water)])'],
   "a start that depends on another one": ['$a = 2\n$b = $a * 3\nroot = Col([Slider($a, 1, 5), Slider($b, 1, 9)])', '$a = 2\n$b = $a * 3\nroot = Col([Slider($a, 1, 5), Slider($b, 1, 9)])'],
+  "fields named in any language": ['root = Chart("line", [{year: 1, 複利: 5, "單利": 4, intérêt: 1}], x: "year", series: ["複利", "單利", "intérêt"])', 'root = Chart("line", [{"year": 1, "複利": 5, "單利": 4, "intérêt": 1}], "year", ["複利", "單利", "intérêt"])'],
+  "fields with spaces and signs in their names": ['root = Chart("line", [{year: 1, Paid in: 5, 年利率(%) : 2}], x: "year", series: ["Paid in", "年利率(%)"])', 'root = Chart("line", [{"year": 1, "Paid in": 5, "年利率(%)": 2}], "year", ["Paid in", "年利率(%)"])'],
+  "fields on lines of their own": ['r = [{ // name: what it is called\n  名稱: "a"\n  價格: $n > 1 ? 5 : 6,\n  id: 1\n}]\n$n = 1\nroot = Text(r[0].名稱)', 'r = [{"名稱": "a", "價格": $n > 1 ? 5 : 6, "id": 1}]\n$n = 1\nroot = Text(r[0]."名稱")'],
+  "map and filter in another language": ['r = [{價格: 5}]\nroot = Col(r.filter(x => x.價格 > 3).map(列 => Text(列.價格)))', 'r = [{"價格": 5}]\nroot = Col(@Each(@Filter(r, "價格", ">", 3), "列", Text(列."價格")))'],
+  "a forgotten bracket before a line in another language": ['a = Card([Title("A")\n說明 = Text("b")\nroot = Col([a, 說明])', 'root = Col([Card([Title("A")]), Text("b")])'],
+  "powers": ['$n = 3\nroot = Text(1 + (1 + 0.5) ** $n * 2 ^ 3)', '$n = 3\nroot = Text(1 + @Pow(1 + 0.5, $n) * @Pow(2, 3))'],
+  "powers of powers, calls and fields": ['a = [{v: 3}]\nroot = Text(2 ** 3 ** 2 + 10 ** -a[0].v + Math.abs(2) ** (1 + 1) - -2 ** 2)', 'a = [{v: 3}]\nroot = Text(@Pow(2, @Pow(3, 2)) + @Pow(10, -a[0].v) + @Pow(@Abs(2), 1 + 1) - -@Pow(2, 2))'],
+  "signs as in a book": ['$n = 3\nroot = Text($n ≥ 2 && $n ≠ 5 || $n ≤ 1 ? $n × 2 ÷ 3 − 1 : 0)', '$n = 3\nroot = Text($n >= 2 && $n != 5 || $n <= 1 ? $n * 2 / 3 - 1 : 0)'],
+  "blanks of other kinds": ['\ufeffroot =\u00a0Text(\u200b"a",\u3000"sm")', 'root = Text("a", "sm")'],
   "a checkbox for an item of a list": ['$done = []\nroot = Col(@Each(["a"], "i", Checkbox(@Includes($done, i), i)))', '$done = []\nroot = Col(@Each(["a"], "i", CheckItem($done, i, i)))'],
 };
 for (const [name, [sent, meant]] of Object.entries(PAIRS)) {
@@ -77,6 +88,15 @@ test("a loop inside another one with the same name sees its own item", () => {
   const [first, second] = [...program.matchAll(/@Each\(r, "(\w+)", /g)].map((m) => m[1]);
   assert.notEqual(first, second);
   assert.ok(program.includes(`${first}.v)`) && program.includes(`${second}.v == best`), program);
+});
+
+test("names may come from any language", () => {
+  const sent = '$本金 = 5\n總額 = $本金 * 2\nRésumé = Text("b")\nr = ["a"]\nroot = Col([Slider($本金, 0, 9), Text(總額), Résumé, Col(@Each(r, "項", Text(項 + $本金)))])';
+  const plain = { $本金: "$start", 總額: "total", Résumé: "summary", 項: "i" };
+  assert.equal(problems(sent), "");
+  const [same, meant] = [tree(understand(sent).program), Object.entries(plain).reduce((text, [name, other]) => text.replaceAll(name, other), sent)];
+  assert.equal(Object.entries(plain).reduce((text, [name, other]) => text.replaceAll(name, other), same), tree(meant));
+  assert.ok(same.includes("$本金"), "a name keeps its letters, because the values sent to the chat carry it");
 });
 
 test("a proper program is left as it is", () => {
@@ -103,6 +123,10 @@ test("what cannot be meant any other way is named, with its line", () => {
     ['$s = 1\nSegmentedControl($s, ["1: In", "2: Out"])\nText($s == 1 ? "in" : $s == 2 ? "out" : "")', /line 2: \$s is never 2, because SegmentedControl sets it to the text of an option, such as "1: In"$/],
     ['$x = 1\nSlider($x, "low", 9)', /line 2: Slider, min: expects number.*Slider\(value/],
     ["Table([1])", /Table, /],
+    ['$本金 = 5\nSlider($本金, 0, 9)\nText($本今 * 2)', /line 3: \$本今 is used but never defined\. Did you mean \$本金\?/],
+    ['Title("A")\nText("a"，"sm")', /line 2: ， means nothing here/],
+    ['Title("A")\nText(🗼)', /line 2: 🗼 means nothing here/],
+    ["Text(“a”)", /line 1: “ means nothing here.*straight/],
   ];
   for (const [source, expected] of cases) assert.match(problems(source), expected, source);
 });

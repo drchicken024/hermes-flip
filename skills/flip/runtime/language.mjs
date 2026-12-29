@@ -2370,6 +2370,12 @@ function tokenize(src) {
         continue;
       }
     }
+    const [name] = /^\$?[\p{L}_][\p{L}\p{M}\p{N}_]*/u.exec(src.slice(i, i + 200)) ?? [];
+    if (name && !/^[\w$]*$/.test(name)) {
+      tokens.push({ t: c === "$" ? 18 : c >= "A" && c <= "Z" ? 17 : 16, v: name, start: i });
+      i += name.length;
+      continue;
+    }
     const isDigit = c >= "0" && c <= "9";
     const isNegDigit = c === "-" && i + 1 < n && src[i + 1] >= "0" && src[i + 1] <= "9";
     if (isDigit || isNegDigit) {

@@ -82,6 +82,18 @@ test("the try-out notices what a person would", async () => {
   assert.match(await notes('Box([], height: 1500, background: "surface")\nText("a")'), /LOOKS WRONG .*tall/);
 });
 
+test("the try-out names what a chart cannot find in its rows", async () => {
+  assert.equal(await notes('Chart("line", [{year: 1, total: 5}, {year: 2, total: 9}], x: "year", series: ["Total"])'), 'LOOKS WRONG Chart finds no numbers for "Total". Its first row is {"year":1,"total":5}');
+  assert.match(await notes('Chart("bar", [{year: 1, total: 5}], x: "yr", series: ["total"])'), /^LOOKS WRONG Chart finds no "yr" for x\. /);
+  assert.match(await notes('Chart("pie", [{name: "a", share: "a lot"}], x: "name", series: ["share"])'), /^LOOKS WRONG Chart finds no numbers for "share"\. /);
+  assert.match(await notes('Chart("area", [{name: "a", note: "b"}], x: "name")\nText("a")'), /^LOOKS WRONG Chart finds no numbers\. /);
+  for (const fine of ['{d: "Mon", n: 0}, {d: "Tue", n: 0}', '{d: "Mon", n: null}, {d: "Tue", n: "-"}', '{d: "Mon", n: "$1,200"}, {d: "Tue"}']) assert.equal(await notes(`Chart("bar", [${fine}], x: "d", series: ["n"])`), "", fine);
+  // The values of sliders arrive after the first drawing.
+  assert.equal(await notes('$rent = 15000\n$food = 9000\nChart("pie", [{name: "Rent", cost: $rent}, {name: "Food", cost: $food}], x: "name", series: ["cost"])\nSlider($rent, 0, 40000, 500, "Rent")'), "");
+  const twice = 'Chart("line", [{year: 1, total: 5}], x: "year", series: ["Total"])';
+  assert.equal((await notes(`${twice}\n${twice}`)).split("\n").length, 1);
+});
+
 test("the try-out has nothing to say about the examples", async () => {
   for (const name of ["split", "savings", "coffee", "moon", "plans", "packing"]) assert.equal(await notes(readFileSync(new URL(`../../examples/${name}.oui`, import.meta.url), "utf8")), "", name);
 });

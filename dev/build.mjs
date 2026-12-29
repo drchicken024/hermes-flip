@@ -30,8 +30,36 @@ const withoutReporting = (source) =>
     .replace(/https:\/\/[a-z0-9]+\.cloudfront\.net/g, "about:blank")
     .replace(/phc_[A-Za-z0-9]+/g, "");
 
+/** OpenUI read a name up to its first letter outside A to Z, and skipped the rest without a word. */
+const ANY_NAME = String.raw`const [name] = /^\$?[\p{L}_][\p{L}\p{M}\p{N}_]*/u.exec(src.slice(i, i + 200)) ?? [];
+    if (name && !/^[\w$]*$/.test(name)) {
+      tokens.push({ t: c === "$" ? 18 : c >= "A" && c <= "Z" ? 17 : 16, v: name, start: i });
+      i += name.length;
+      continue;
+    }
+    `;
+/**
+ * A chart whose rows lack what it should draw stays empty. This tells flip.mjs. Zeros and values still to come are fine.
+ * As an effect it speaks only for what is on the page now: the first drawing comes before the values of the sliders.
+ */
+const CHECK_CHART = `useEffect(() => {
+      if (!rows.length) return;
+      const reads = (value) => value === null || BLANK.test(String(value)) || toNumber(value) !== null;
+      const lost = series.filter((key) => !rows.some((row) => row[key] !== undefined && reads(row[key]))).map((key) => \`"\${key}"\`);
+      const missing = [];
+      if (rows.every((row) => row[category] === undefined)) missing.push(\`"\${category}" for x\`);
+      if (lost.length || !series.length) missing.push(\`numbers\${lost.length ? \` for \${lost.join(" or ")}\` : ""}\`);
+      const said = missing.map((what) => ({ what: \`Chart finds no \${what}. Its first row is \${JSON.stringify(rows[0]).slice(0, 160)}\` }));
+      said.forEach((one) => window.__oui.looks.add(one));
+      return () => said.forEach((one) => window.__oui.looks.delete(one));
+    });
+    `;
+
 /** Corrections to OpenUI, as [file, code, correction]. Each has to match, so an upgrade that changes it shows. */
 const corrections = [
+  ["lang-core/dist/validation-CDnBBPkK.mjs", 'const isDigit = c >= "0" && c <= "9";', `${ANY_NAME}const isDigit = c >= "0" && c <= "9";`],
+  ["lib/Chart/index.mjs", 'import { jsx } from "react/jsx-runtime";', 'import { jsx } from "react/jsx-runtime";\nimport { useEffect } from "react";'],
+  ["lib/Chart/index.mjs", "if (!rows.length || !category) return null;", `${CHECK_CHART}if (!rows.length || !category) return null;`],
   // A row switched off in a pie's legend showed its value as a share of the rows left, such as 225%.
   ["StackedLegendView.mjs", "children: formatStackedValue(", 'children: isHidden ? "Off" : formatStackedValue('],
   // A tap left its row highlighted and the others faded, as if a mouse still pointed at it.
@@ -84,7 +112,7 @@ const ours = {
     b.onLoad({ filter: /\/_shared\/icons\/dynamicIconImports\.mjs$/ }, () => ({ contents: `export * from ${JSON.stringify(join(src, "icons.mjs"))};` }));
     b.onLoad({ filter: /\/InlineMarkdownRenderer\/InlineMarkdownRenderer\.mjs$/ }, () => ({ contents: 'export { InlineMarkdownRenderer } from "./inline-markdown.jsx";', resolveDir: src }));
     b.onLoad({ filter: /\/components\/YouTube\/YouTube\.mjs$/ }, () => ({ contents: 'export { YouTube } from "./video.jsx";', resolveDir: src }));
-    b.onLoad({ filter: /\/@openuidev\/lang-core\/dist\/.*\.mjs$/ }, ({ path }) => ({ contents: withoutReporting(readFileSync(path, "utf8")) }));
+    b.onLoad({ filter: /\/@openuidev\/lang-core\/dist\/.*\.mjs$/ }, ({ path }) => ({ contents: corrected(path, withoutReporting(readFileSync(path, "utf8"))) }));
     b.onLoad({ filter: /\/(intelligent-ui-library|react-components)\/dist\/.*\.mjs$|\/dev\/src\/.*\.(mjs|jsx|tsx?)$/ }, ({ path }) => ({ contents: corrected(path, direct(readFileSync(path, "utf8"))), loader: path.endsWith(".mjs") ? "js" : path.split(".").at(-1) }));
     b.onResolve({ filter: /^katex\/dist\/katex\.min\.css$/ }, () => ({ path: "styles", namespace: "none" })); // Its fonts weigh 360 KB; they are a sheet of their own, below.
     b.onResolve({ filter: /^part:/ }, ({ path }) => ({ path: path.slice(5), namespace: "part" }));

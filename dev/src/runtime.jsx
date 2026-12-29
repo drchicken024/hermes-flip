@@ -12,7 +12,7 @@ import "./host.css";
 const MAX_PROMPT = 500; // Hermes rejects longer widget messages instead of truncating them.
 
 /** Read by flip.mjs when it tries a widget out. */
-const report = (window.__oui = { errors: [], icons: new Set(), ready: false });
+const report = (window.__oui = { errors: [], icons: new Set(), looks: new Set(), ready: false });
 
 const inApp = document.documentElement.classList.contains("oui-app"); // Set by the first script in the file.
 const inHermes = inApp || window.parent !== window;
@@ -304,7 +304,7 @@ function App({ program, source, library, initialState }) {
 function withStartingValues(program, library, schema) {
   const known = Object.entries(schema.functions).map(([name, description]) => [name, { ...description, fn: library.functions[name].fn }]);
   const context = { functions: Object.fromEntries(known), getState: () => null, resolveRef: () => null };
-  return program.replace(/^(\$\w+) = (.*@[A-Z].*)$/gm, (line, name, code) => {
+  return program.replace(/^(\$[^\s=]+) = (.*@[A-Z].*)$/gm, (line, name, code) => {
     const value = evaluate(parseExpression(tokenize(code)), context);
     return value == null ? line : `${name} = ${JSON.stringify(value)}`;
   });

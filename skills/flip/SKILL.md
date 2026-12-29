@@ -1,7 +1,7 @@
 ---
 name: flip
 description: "Use when an answer suits interactive UI. Build a widget."
-version: 0.5.0
+version: 0.5.1
 author: DrChicken
 license: MIT
 ---
@@ -62,10 +62,11 @@ value, `rows.price` the prices of all rows.
 - Play and drawing: Flashcard(front, back) · Celebration(condition) · Svg([Rect(x, y, width, height, fill, rx: 4), Circle(cx,
   cy, r, fill), Line(x1, y1, x2, y2, stroke, strokeWidth), Path(d, fill, stroke), SvgText(text, x, y, size, fill, "middle")],
   "0 0 300 200", label) · HtmlView(html, height)
-- Functions: @Each(list, "i", Text(i.name)) · @Range(0, n) stops before n · @Round(x, n) · @Pow(x, n) · @Sum @Avg @Min @Max
-  @Count(list) · @Sort(list, "field", "desc") · @Filter(list, "field", ">", x) · @Find(list, "field", x) · @Includes(list, x) ·
-  @Toggle(list, x) · @Join(list, ", ") · @Clamp(x, min, max) · @Format(x, "number"|"currency"|"percent"|"compact", decimals,
-  "EUR") · @Plural(n, "day") · @Today() · @AddDays(date, n) · @DaysBetween(a, b) · @FormatDate(date, "long")
+- Functions: @Each(list, "i", Text(i.name)) · @Range(0, n) stops before n · @Round(x, n) · @Pow(x, n) · @Sum @Avg @Min
+  @Max @Count(list) · @Sort(list, "field", "desc") · @Filter(list, "field", ">", x) · @Find(list, "field", x) ·
+  @Includes(list, x) · @Toggle(list, x) · @Join(list, ", ") · @Clamp(x, min, max) · @Format(x,
+  "number"|"currency"|"percent"|"compact", decimals, "EUR"), for a share @Format(100 * part / total, "percent") ·
+  @Plural(n, "day") · @Today() · @AddDays(date, n) · @DaysBetween(a, b) · @FormatDate(date, "long")
 
 Colors: ink muted faint surface info success warning danger purple pink chart1..chart6. A gap of 1 is 4 px; Col and Card need
 none. `flip.mjs help` lists everything, `flip.mjs help Table Chart` explains some.

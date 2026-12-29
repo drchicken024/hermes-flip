@@ -267,6 +267,31 @@ test("a form sends its message and values to the chat, and only when valid", asy
   await close();
 });
 
+test("a widget may be written in any language, down to its names", async () => {
+  const source = `$本金 = 100
+$年利率 = 5
+rows = @Each(@Range(0, 6), "年", {年份: 年, 複利: $本金 * (1 + $年利率 / 100) ** 年, 單利: $本金 * (1 + 年 * $年利率 / 100)})
+最後 = rows[5]
+Title("第五年 " + @Round(最後.複利, 2))
+Chart("line", rows, x: "年份", series: ["複利", "單利"], height: 160)
+Slider($年利率, 0, 10, label: "年利率", unit: "%")
+Button("問問看", @ToAssistant("我想存錢"))`;
+  const { page, frame, close } = await openInFrame(browser, await toHtml(source), VIEWS.phone);
+  await sees(frame, "第五年 127.63"); // 100 at 5%, five times
+  const lines = () => frame.evaluate(() => [...document.querySelectorAll("path.openui-line-chart-line")].map((p) => p.getAttribute("d")));
+  await frame.waitForFunction(() => document.querySelectorAll("path.openui-line-chart-line").length === 2);
+  const before = await lines();
+  assert.ok(before.every((d) => d.split(/[LC]/).length > 4), before.join(" "));
+  await frame.getByRole("slider").focus();
+  await page.keyboard.press("End");
+  await sees(frame, "第五年 161.05"); // at 10%
+  assert.notDeepEqual(await lines(), before);
+  await frame.getByRole("button", { name: "問問看" }).tap();
+  await page.waitForFunction(() => window.sent.length === 1);
+  assert.deepEqual(await page.evaluate(() => JSON.parse(window.sent[0].split("\n")[1]).values), { 本金: 100, 年利率: 10 });
+  await close();
+});
+
 const menuBox = (frame) =>
   frame.evaluate(() => {
     const el = document.querySelector('[role="listbox"], .openui-date-picker-content');

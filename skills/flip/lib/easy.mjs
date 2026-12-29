@@ -108,6 +108,12 @@ const sign = (is) => ({ sign: is });
 const unquote = (quoted) => quoted.slice(1, -1).replace(/\\(u[\da-fA-F]{4}|[\s\S])/g, (all, c) => (c.length > 1 ? String.fromCharCode(parseInt(c.slice(1), 16)) : { n: "\n", t: "\t", r: "" }[c] ?? (/[\w ]/.test(c) ? all : c)));
 const raw = (quoted) => quoted.slice(1, -1).replace(/\\([\\"'])/g, "$1");
 
+/** A name in any language, a key of an object as far as its colon, and the signs of the language with the ones people write for them. */
+const NAME = /[@$]?[\p{L}\p{M}\p{N}_]*/uy;
+const KEY = /[^\s,:{}()[\]"'`.][^,:{}[\]"'`\n]*?(?=[^\S\n]*:)/y;
+const SIGN = /===|!==|==|!=|>=|<=|=>|&&|\|\||\?\?|\?\.|\.\.\.|\*\*|[!-~×÷−≥≤≠]/y;
+const BLANK = /(?:[^\S\n]|\p{Cf})+|\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\//uy;
+
 /** The statements of a program. When brackets do not match, the reading that changes the fewest of them is the right one. */
 function statements(source, notes) {
   let best = { ...split(source, []), extra: [] };
@@ -168,35 +174,43 @@ function split(source, extra) {
    */
   function inside(close, start, outer) {
     const items = [[]];
+    const keyed = close === "}" && source[start - 1] !== "$"; // An object, and not the ${…} of a template.
     const put = (node) => items.at(-1).push(node);
     const forgotten = () => (changes.push(lineAt(start)), items);
     while (at < source.length) {
       const c = source[at];
       const from = at;
+      let key;
       if (c === close && !extra.includes(at)) return at++, items;
       if (close && c === ",") items.push([]), at++;
       else if (c === "#" && /[(,[:?=]\s*$/.test(source.slice(0, at)) && /^#[\da-fA-F]{3,8}\b/.test(source.slice(at))) put(text(take(/#\w+/y)));
-      else if (take(/[ \t\r]+|\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\//y)) continue;
+      else if (take(BLANK)) continue;
       else if (c === "\n" || (c === ";" && !close)) {
         const last = items.at(-1).at(-1);
         const complete = last && !last.sign;
-        if (close && complete && /^\n+(?:[$\w]+ *=[^=]|[A-Z]\w*\()/.test(source.slice(at))) return forgotten();
+        if (close && complete && /^\n+(?:[$\p{L}\p{N}_]+ *=[^=]|[A-Z]\w*\()/u.test(source.slice(at))) return forgotten();
         at++;
         if (!close) put({ end: true });
-        else if (complete && /^\s*[\w$@"'`[{]/.test(source.slice(at))) items.push([]); // A comma was forgotten.
-      } else if (c === "`") put(template());
+        else if (complete && /^\s*[\p{L}\p{N}_$@"'`[{]/u.test(source.slice(at))) items.push([]); // A comma was forgotten.
+      } else if (keyed && !items.at(-1).length && (key = take(KEY))) put(/^\$?[A-Za-z_]\w*$/.test(key) ? { word: key, line: lineAt(from) } : text(key.replace("$", "")));
+      else if (c === "`") put(template());
       else if (c === '"' || c === "'") {
         const found = take(/"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'/y);
         if (!found) throw new Mistake(`line ${lineAt(at)}: a ${c} is never closed`);
         put({ text: unquote(found), raw: raw(found) });
       } else if (/^\.?\d/.test(source.slice(at, at + 2)) && !(c === "." && /[\w)\]]/.test(source[at - 1] ?? "")))
         put({ number: take(/[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?/y).replaceAll("_", "").replace(/^\./, "0.") });
-      else if (/[@$A-Za-z_]/.test(c)) put({ word: take(/[@$]?[A-Za-z_]?\w*/y), line: lineAt(from) });
+      else if (/^[@$\p{L}_]/u.test(source.slice(at, at + 2))) put({ word: take(NAME), line: lineAt(from) });
       else if (CLOSE[c]) at++, put({ open: c, items: inside(CLOSE[c], from, outer + (close ?? "")), line: lineAt(from) });
       else if (")]}".includes(c)) {
         if (outer.includes(c) && !extra.includes(at)) return early.push(at), forgotten();
         changes.push(lineAt(at++));
-      } else put({ sign: take(/===|!==|==|!=|>=|<=|=>|&&|\|\||\?\?|\?\.|\.\.\.|[\s\S]/y), line: lineAt(from) });
+      } else {
+        const found = take(SIGN);
+        // The language would skip it without a word, and come to something else.
+        if (!found) throw new Mistake(`line ${lineAt(at)}: ${take(/[^\p{ASCII}\p{L}\s]+|./uy)} means nothing here. Write plain signs, and put text in straight double quotes`);
+        put({ sign: found, line: lineAt(from) });
+      }
     }
     return close ? forgotten() : items;
   }
@@ -239,7 +253,7 @@ function hint(name, all) {
 
 /* ---------- putting right ---------- */
 
-const SAME = { "===": "==", "!==": "!=", "??": "||", "?.": "." };
+const SAME = { "===": "==", "!==": "!=", "??": "||", "?.": ".", "×": "*", "÷": "/", "−": "-", "≥": ">=", "≤": "<=", "≠": "!=" };
 const NUMBERS = { round: "@Round", floor: "@Floor", ceil: "@Ceil", abs: "@Abs", sqrt: "@Sqrt", pow: "@Pow", min: "@Min", max: "@Max" };
 const call = (name, ...items) => [word(name), group("(", items)];
 function become(node, value) {
@@ -247,6 +261,7 @@ function become(node, value) {
   for (const key of Object.keys(node)) delete node[key];
   Object.assign(node, value);
 }
+const isPower = (node) => /^(\*\*|\^)$/.test(node?.sign ?? "");
 const isNothing = (item) => !item?.length || (item.length === 1 && item[0].word === "null");
 const isCall = (nodes) => nodes[0]?.word && nodes[1]?.open === "(";
 const isComponent = (nodes) => isCall(nodes) && /^[A-Z]/.test(nodes[0].word) && !!reference[nodes[0].word];
@@ -289,6 +304,13 @@ function putRight(list, notes) {
       at--;
     }
     return out.splice(at);
+  };
+
+  /** Where the exponent that starts at `at` ends: after its sign, its brackets and fields, and any power of its own. */
+  const exponentEnd = (nodes, at) => {
+    while (/^[-−]$/.test(nodes[at]?.sign ?? "")) at++;
+    for (at++; (nodes[at]?.open && nodes[at].open !== "{") || /^\??\.$/.test(nodes[at]?.sign ?? ""); ) at += nodes[at].open ? 1 : 2;
+    return isPower(nodes[at]) ? exponentEnd(nodes, at + 1) : at;
   };
 
   function arrange(name, given, line) {
@@ -363,6 +385,10 @@ function putRight(list, notes) {
       } else if (node.sign === "." && next?.word === "length" && after?.open !== "(" && !hasLength) {
         out.push(...call("@Count", receiver(out)));
         i++;
+      } else if (isPower(node)) {
+        const end = exponentEnd(nodes, i + 1);
+        out.push(...call("@Pow", receiver(out), fix(nodes.slice(i + 1, end), here)));
+        i = end - 1;
       } else if (/^\??\.$/.test(node.sign ?? "") && next?.word && after?.open === "(") {
         throw new Mistake(`line ${here}: there is no .${next.word}(…). "help" lists the functions`);
       } else if (/^(String|Number|parseInt|parseFloat)$/.test(node.word ?? "") && next?.open === "(") {
@@ -592,7 +618,7 @@ export function mistakes({ program, wrong, lines }) {
   const lineOf = (statement) => `line ${lines.get(statement) ?? "?"}: `;
   const written = program.split("\n");
   const undefinedNames = meta.unresolved.map((name) => {
-    const used = new RegExp(`(^|[^\\w.$@])${name.replace("$", "\\$")}\\b`);
+    const used = new RegExp(`(?<![\\p{L}\\p{N}_.$@])${name.replace("$", "\\$")}(?![\\p{L}\\p{N}_])`, "u");
     const at = written.find((l) => used.test(l.replace(/"(?:[^"\\]|\\.)*"/g, '""')))?.split(" = ")[0];
     return { at, message: `${lineOf(at)}${name} is used but never defined${hint(name, [...lines.keys()])}` };
   });
